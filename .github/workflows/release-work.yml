@@ -62,5 +62,5 @@ jobs:
               gh release upload "$RELEASE_TAG" "dist/$ZIP_NAME"
             fi
           else
-            gh release create "$RELEASE_TAG" "dist/$ZIP_NAME" --verify-tag --title "English Flow $RELEASE_TAG" --notes "For ChatGPT Work, download $ZIP_NAME and upload it in New plugin. For local Codex, follow the commands in the README."
+            gh release create "$RELEASE_TAG" "dist/$ZIP_NAME" --verify-tag --title "English Flow $RELEASE_TAG" --notes "Start a course in your language and choose your own teacher. To upgrade, ask English Flow to update your existing course and keep your progress. For ChatGPT Work, download $ZIP_NAME and use New plugin or Upload new version. For local Codex, follow the README."
           fi

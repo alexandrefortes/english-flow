@@ -1,7 +1,7 @@
 {
   "name": "english-flow",
-  "version": "0.8.0",
-  "description": "Resume a personal English course or practise with real workplace English and a notebook.",
+  "version": "0.9.0",
+  "description": "Create a personal English course, resume a lesson or practise with real workplace conversations.",
   "skills": "./skills",
   "mcpServers": "./.mcp.json",
   "interface": {

@@ -28,26 +28,8 @@ from source_download import MAX_DOWNLOAD, download, download_messages, verified_
 PROJECT = os.environ.get("ENGLISH_FLOW_PROJECT_DIR")
 PERSONAL_DIR = Path.home() / "English Flow"
 ROOT = Path(PROJECT or PERSONAL_DIR).expanduser().resolve()
-
-
-def notebook_directory():
-    selected = os.environ.get("ENGLISH_FLOW_NOTEBOOK_DIR")
-    if selected:
-        return Path(selected).expanduser().resolve()
-    pointer = PERSONAL_DIR / "course-folder.txt"
-    if pointer.is_file():
-        folder = Path(pointer.read_text(encoding="utf-8-sig").strip()).expanduser()
-        if not folder.is_absolute() or not (folder / "english-flow-course.md").is_file():
-            raise ValueError("Check the course folder and english-flow-course.md in course-folder.txt.")
-        return folder.resolve() / "notebook"
-    return (PERSONAL_DIR / "notebook").resolve()
-
-
-try:
-    NOTEBOOK = notebook_directory()
-except (OSError, ValueError) as exc:
-    NOTEBOOK = None
-    NOTEBOOK_ERROR = str(exc)
+NOTEBOOK = PERSONAL_DIR / "notebook"
+COURSE_FILES = ("progress.md", "curriculum.md", "learning-profile.md", "review-queue.md")
 DATA = ROOT / "dados" if PROJECT else PERSONAL_DIR / "sources"
 BUNDLED_WIKI = bundled_cache_path(BUNDLE) if not PROJECT and (BUNDLE / "manifest.json").is_file() else None
 WIKI = BUNDLED_WIKI or ROOT / "wiki"
@@ -59,18 +41,33 @@ def study_environment():
     return {"plugin": "english-flow", "execution": "local", "notebook": "filesystem"}
 
 
-def open_course():
-    folder = NOTEBOOK.parent
-    marker = folder / "english-flow-course.md"
-    if not marker.exists() and not marker.is_symlink():
-        return {"configured": False}
-    files = {}
-    for name in (marker.name, "progress.md", "curriculum.md", "learning-profile.md", "review-queue.md"):
-        path = folder / name
+def course_folder():
+    folder = Path.cwd()
+    paths = [folder / name for name in COURSE_FILES]
+    if not any(path.exists() or path.is_symlink() for path in paths):
+        return None
+    for path in paths:
         if path.is_symlink() or not path.is_file() or path.stat().st_size > 262144:
-            raise ValueError(f"Missing or invalid course file: {name}")
-        files[name] = path.read_text(encoding="utf-8-sig")
+            raise ValueError(f"Missing or invalid course file: {path.name}")
+    return folder
+
+
+def open_course():
+    folder = course_folder()
+    if folder is None:
+        return {"configured": False}
+    files = {name: (folder / name).read_text(encoding="utf-8-sig") for name in COURSE_FILES}
     return {"configured": True, "folder": str(folder), "files": files}
+
+
+def notebook_directory():
+    folder = course_folder()
+    if folder is None:
+        return NOTEBOOK
+    notebook = folder / "notebook"
+    if notebook.is_symlink() or notebook.resolve() != notebook:
+        raise ValueError("Use a notebook folder inside this course.")
+    return notebook
 
 
 def wiki_available():
@@ -275,7 +272,8 @@ def entry_record(path, data, content, sources):
 def open_notebook():
     entries = []
     skipped = []
-    for path in sorted(NOTEBOOK.iterdir() if NOTEBOOK.is_dir() else []):
+    notebook = notebook_directory()
+    for path in sorted(notebook.iterdir() if notebook.is_dir() else []):
         if path.suffix not in (".md", ".yaml", ".yml"):
             continue
         try:
@@ -291,7 +289,7 @@ def open_notebook():
 def read_entry(entry_id):
     if not re.fullmatch(r"[^/\\:<>|?*\x00-\x1f]+\.(md|yaml|yml)", entry_id):
         raise ValueError("Invalid entry ID.")
-    entry = load_entry(NOTEBOOK / entry_id)
+    entry = load_entry(notebook_directory() / entry_id)
     source_refs = entry.pop("source_refs")
     refs = {}
     if isinstance(source_refs, list):
@@ -316,7 +314,7 @@ def save_entry(kind, title, content, sources=None):
     refs = [source_ref(source) for source in entry["sources"]]
     if any(ref is None for ref in refs):
         raise ValueError("Use source IDs from search_wiki, list_sources, search_zulip, or search_graph.")
-    path = NOTEBOOK / entry_id
+    path = notebook_directory() / entry_id
     try:
         atomic_write(path, markdown_bytes(entry, refs))
     except FileExistsError:
@@ -338,7 +336,7 @@ def tool(name, description, properties=None, required=(), *, ui=False, writes=Fa
 
 TOOLS = [
     tool("study_environment", "Identify the local English Flow runtime without opening files or using the network."),
-    tool("open_course", "Read the private course settings, progress, curriculum, learning profile and review queue for a course request."),
+    tool("open_course", "Read the four course files in the current workspace for a course request."),
     tool("open_notebook", "Open the panel and list notebook entries and sources.", ui=True),
     tool("read_entry", "Read a notebook entry by ID.", {"entry_id": STRING}, ("entry_id",)),
     tool("save_entry", "Save a lesson, practice session, review, or note in Markdown with YAML metadata.", SAVE_ENTRY_FIELDS, ("kind", "title", "content"), writes=True),
@@ -382,8 +380,6 @@ def call_tool(params):
     schema = definition["inputSchema"]
     try:
         validate(arguments, schema["properties"], schema["required"])
-        if NOTEBOOK is None and name in ("open_course", "open_notebook", "read_entry", "save_entry"):
-            raise ValueError(NOTEBOOK_ERROR)
         data = FUNCTIONS[name](**arguments)
         return data if name == "read_source" else result(data)
     except (OSError, ValueError, sqlite3.Error, yaml.YAMLError) as exc:
@@ -398,12 +394,13 @@ def dispatch(method, params):
         return {"protocolVersion": requested if requested in versions else versions[-1],
                 "capabilities": {"tools": {}, "resources": {}},
                 "instructions": ("In a local chat, call study_environment to select the local wiki and notebook. "
-                                 "Start each new learner conversation in English. A request written in another language "
+                                 "Use the learner’s language for setup and the course profile for lessons. "
+                                 "Start each standalone conversation in English. A request written in another language "
                                  "does not change the reply language. When the learner asks to switch, use that language "
                                  "for instructions, explanations, and feedback until asked to switch again. Keep English "
                                  "examples, exercises, and role-play in English. Use natural workplace language. "
-                                 "For a course request, use continue-course and read open_course before choosing a lesson."),
-                "serverInfo": {"name": "english-flow", "version": "0.8.0"}}
+                                 "Use setup-course for onboarding and continue-course to resume. Check the workspace before choosing a lesson."),
+                "serverInfo": {"name": "english-flow", "version": "0.9.0"}}
     if method == "ping":
         return {}
     if method == "tools/list":

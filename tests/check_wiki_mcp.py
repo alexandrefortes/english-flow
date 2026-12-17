@@ -13,12 +13,14 @@ SERVER = ROOT / "plugins/english-flow/server.py"
 
 class McpSession:
     def __init__(self, caderno, projeto=ROOT, servidor=SERVER):
-        env = {**os.environ, "ENGLISH_FLOW_NOTEBOOK_DIR": str(caderno)}
+        env = os.environ.copy()
+        for name in ("curriculum.md", "learning-profile.md", "progress.md", "review-queue.md"):
+            (Path(caderno) / name).write_text("# Test course", encoding="utf-8")
         if projeto is None:
             env.pop("ENGLISH_FLOW_PROJECT_DIR", None)
         else:
             env["ENGLISH_FLOW_PROJECT_DIR"] = str(projeto)
-        self.proc = subprocess.Popen([sys.executable, "-B", "-u", servidor], env=env, cwd=servidor.parent, stdin=subprocess.PIPE,
+        self.proc = subprocess.Popen([sys.executable, "-B", "-u", servidor], env=env, cwd=caderno, stdin=subprocess.PIPE,
                                      stdout=subprocess.PIPE, text=True, encoding="utf-8")
         self.seq = 0
         self.initialization = self.rpc("initialize", {"protocolVersion": "2025-11-25", "capabilities": {},
@@ -75,8 +77,9 @@ class OfflineWikiTests(unittest.TestCase):
         self.assertFalse(probe["annotations"]["openWorldHint"])
         self.assertEqual(self.mcp.chamar("study_environment"),
                          {"plugin": "english-flow", "execution": "local", "notebook": "filesystem"})
+        self.assertTrue(self.mcp.chamar("open_course")["configured"])
         instructions = self.mcp.initialization["instructions"]
-        self.assertIn("Start each new learner conversation in English", instructions)
+        self.assertIn("Start each standalone conversation in English", instructions)
         self.assertIn("When the learner asks to switch", instructions)
         self.assertIn("examples, exercises, and role-play in English", instructions)
         resources = self.mcp.rpc("resources/list", {})["resources"]
@@ -113,7 +116,7 @@ class OfflineWikiTests(unittest.TestCase):
                 else:
                     self.assertEqual(item["fonte"], "Projeto")
                 registro = self.mcp.chamar("save_entry", kind="note", title=chave, content=texto, sources=[chave])
-                self.assertEqual(Path(registro["path"]).parent, Path(self.caderno.name))
+                self.assertEqual(Path(registro["path"]).parent, Path(self.caderno.name).resolve() / "notebook")
                 entrada = self.mcp.chamar("read_entry", entry_id=registro["id"])
                 ref, = entrada["source_refs"]
                 reaberto = self.mcp.chamar(ref["tool"], item_id=ref["id"])

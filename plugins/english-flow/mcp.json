@@ -4,8 +4,7 @@
     "english-flow": {
       "type": "stdio",
       "command": "python",
-      "args": ["-B", "-u", "${PLUGIN_ROOT}/server.py"],
-      "cwd": "${PLUGIN_ROOT}"
+      "args": ["-B", "-u", "${PLUGIN_ROOT}/server.py"]
     }
   }
 }

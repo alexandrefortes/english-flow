@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 import subprocess
 from tempfile import TemporaryDirectory
-from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+from zipfile import ZipFile, ZipInfo
 
 from tools import PLUGIN, ROOT
 
@@ -49,7 +49,8 @@ def pack(output, repository=SOURCE_REPOSITORY, ref=CORPUS_REVISION):
              icon: (PLUGIN / icon).read_bytes(),
              "LICENSE": (ROOT / "LICENSE").read_bytes(), "NOTICE": (ROOT / "NOTICE").read_bytes(),
              "README.md": (PLUGIN / "README.md").read_bytes()}
-    for name in ("continue-course/SKILL.md", "grammar-lesson/SKILL.md", "workplace-practice/SKILL.md",
+    for name in ("setup-course/SKILL.md", "setup-course/references/course.md",
+                 "continue-course/SKILL.md", "grammar-lesson/SKILL.md", "workplace-practice/SKILL.md",
                  "workplace-practice/references/negotiate-a-deadline.md", "notebook-review/SKILL.md",
                  "notebook-review/references/work.md"):
         files["skills/" + name] = (PLUGIN / "skills" / name).read_bytes()
@@ -62,7 +63,9 @@ def pack(output, repository=SOURCE_REPOSITORY, ref=CORPUS_REVISION):
         archive = Path(directory) / "work.zip"
         with ZipFile(archive, "w") as package:
             for name, data in sorted(files.items()):
-                package.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
+                info = ZipInfo(name)
+                info.create_system = 3
+                package.writestr(info, data)
         archive.replace(output)
 
 

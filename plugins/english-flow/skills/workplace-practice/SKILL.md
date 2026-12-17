@@ -9,11 +9,11 @@ For a course request, start with [continue-course](../continue-course/SKILL.md).
 
 First [select the study environment](../notebook-review/SKILL.md#select-the-study-environment). Use that wiki and notebook throughout the practice.
 
-Start the conversation in English. If the learner asks for another language, use it for explanations, instructions, and feedback. Keep the role-play and study material in English. Follow the [conversation language procedure](../notebook-review/SKILL.md#conversation-language).
+Use the profile’s language and English variety in a course. Start a standalone conversation in English. If the learner asks for another language, use it for explanations, instructions, and feedback. Keep the role-play and study material in English. Follow the [conversation language procedure](../notebook-review/SKILL.md#conversation-language).
 
 1. Find an original example for the requested situation. [Consult a source](../notebook-review/SKILL.md#consult-a-source)
 2. Explain the context, the communication channel, and the degree of formality.
-3. Identify changes that you make for the British English adaptation.
+3. Identify changes that you make for the adaptation to the selected English variety (British English by default).
 4. Give each participant a role. Keep the course teacher as the speaker in a teacher-led lesson.
 5. State the result the learner needs, such as agreement on a delivery date.
 

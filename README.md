@@ -2,33 +2,25 @@
 
 Study workplace English with real conversations from Doist and Zulip. Install English Flow in [ChatGPT Work in a browser](#install-in-chatgpt-work-in-a-browser) or [Codex on your computer](#install-in-local-codex). Both editions use the same text wiki and source IDs.
 
-## Continue a course
+## Start or continue a course
 
-Select `@english-flow` and ask ?Let's continue our course.? English Flow checks the last task before it starts a lesson. You can still use the notebook, grammar lessons and workplace practice without a course.
+After installation, select English Flow and say “I want to learn English.” Use your own language. The agent asks one question at a time. Choose a private folder, tell the agent your goals and decide how you want your teacher to help you.
 
-Keep one private folder for each learner. Keep this folder outside the plugin and the source repository. Use UTF-8 Markdown for these files.
+- In local Codex, open the private `english-flow` folder as your workspace. The agent adds instructions to `AGENTS.md`.
+- In ChatGPT Work, choose a folder in Google Drive. With your permission, the agent can remember its link if memory is available. If needed, it searches Drive or asks you to identify the folder.
+- To use both, sync the same course folder to your PC. Make it available offline.
 
-| File | Contents |
-| --- | --- |
-| `english-flow-course.md` | Teacher, topics, lesson history folder and teaching preferences |
-| `curriculum.md` | Objectives and criteria for each unit |
-| `progress.md` | A **Next session** section with one task and a link to the last lesson |
-| `learning-profile.md` | Skills, evidence and criteria for independent use |
-| `review-queue.md` | Due tasks and review intervals |
+Say “Let’s continue our course” to pick up the next task. For an existing course, open or share its folder and ask “Update my course and keep my progress.” The agent keeps your teacher in your learning profile and reuses your lessons, reviews and notebook.
 
-Keep saved lessons in the `notebook` subfolder. Use relative links for lesson records. Share the plugin package only. Each learner keeps their own files.
-
-- **Local Codex** ? Use the `English Flow` folder in your home directory. For a different location, put the absolute course folder path on one line in `~/English Flow/course-folder.txt`. An explicit `ENGLISH_FLOW_NOTEBOOK_DIR` takes priority. Its parent is the course folder. Restart Codex after a change. Open the course folder as your workspace to record progress.
-- **ChatGPT Work** ? Give the private Drive folder link in your project instructions. Without a link, the skill searches your own Drive files for `english-flow-course.md`. Select the course if it finds several.
-- **Both editions** ? Sync the same private course folder. Let each change sync before you switch devices. Check **Next session** after a lesson.
+Your personal files stay outside the plugin. You can share the plugin with friends. Each learner chooses their own teacher and course. You can also ask a grammar question, practise a conversation or save an example without a course.
 
 ## Install in ChatGPT Work in a browser
 
-1. Download `english-flow-work-0.8.0.zip` and keep it intact for upload. GitHub's **Source code (zip)** contains the development repository. [Download the Work ZIP](https://github.com/alexandrefortes/english-flow/raw/refs/heads/main/downloads/english-flow-work-0.8.0.zip)
+1. Download `english-flow-work-0.9.0.zip` and keep it intact for upload. GitHub's **Source code (zip)** contains the development repository. [Download the Work ZIP](https://github.com/alexandrefortes/english-flow/raw/refs/heads/main/downloads/english-flow-work-0.9.0.zip)
 2. Open **Plugins** in ChatGPT on the web. Open **New plugin**. If you manage plugins in the Admin console, select your workspace and open **Plugins → Add → Upload plugin**. The upload option requires permission in your account or workspace. [ChatGPT plugin installation](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt)
 3. Drop the ZIP into the upload area or click the upload link to choose it. Select **Add plugin**. If ChatGPT shows **Install plugin**, select it. To update a plugin you uploaded before, open its details and select **Upload new version** when available.
 4. The Work plugin uses the official **Google Drive** app for the notebook. If ChatGPT asks you to connect Drive, choose the account that holds your notes. Saving requires permission to upload files to the notebook folder. [Google Drive setup](https://help.openai.com/en/articles/10929079-google-drive-app-and-setup-in-chatgpt)
-5. Start a **Work** cloud chat on the web or Android. Type `@english-flow`, select **English Flow**, and ask “How can I ask for more time to finish a report?”
+5. Start a **Work** cloud chat on the web or Android. Type `@english-flow`, select **English Flow**, and ask “I want to learn English.”
 
 The first source search in a new cache downloads about 206 MB of published wiki text and indexes from GitHub to the Work computer. Allow about 2 GB there for the restored wiki and search index. Later searches reuse that cache while it is available. A new chat can receive a new cache. Saved notes stay in Drive.
 
@@ -37,7 +29,7 @@ The first source search in a new cache downloads about 206 MB of published wiki 
 Use a Codex CLI with plugin support, Git, and Python 3.11 or later. To install this release from GitHub, run both commands.
 
 ```sh
-codex plugin marketplace add alexandrefortes/english-flow --ref v0.8.0
+codex plugin marketplace add alexandrefortes/english-flow --ref v0.9.0
 codex plugin add english-flow@english-flow-local
 ```
 
@@ -52,7 +44,7 @@ Start a local Codex chat. Select `@english-flow`. The local plugin includes the 
 
 ## Study and save examples
 
-English Flow starts in English. Ask “Explain in Portuguese” to change the explanations and feedback. Quotations, model answers, and English practice stay in English.
+Standalone study starts in English. Ask “Explain in Portuguese” to change the explanations and feedback. Quotations, model answers, and English practice stay in English.
 
 | What you want | What to ask |
 | --- | --- |
@@ -61,7 +53,7 @@ English Flow starts in English. Ask “Explain in Portuguese” to change the ex
 | A notebook entry | “Save this example in my notebook.” |
 | Review | “Open my notebook and help me practice the last lesson.” |
 
-In Work, the notebook uses `My Drive/English Flow/notebook`. You can give the agent a different Drive folder link. In local Codex, the notebook uses `English Flow/notebook` in your home folder. For one notebook across devices, sync the Drive folder to your PC and make it available offline. Set `ENGLISH_FLOW_NOTEBOOK_DIR` to its local path before you start Codex. Drive syncs the Markdown entries when you reconnect.
+In a course, the agent saves examples in its `notebook/` folder. For standalone study, the default is `English Flow/notebook` in your home folder or My Drive.
 
 ## What the wiki contains
 

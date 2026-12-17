@@ -9,7 +9,7 @@ For a course request, start with [continue-course](../continue-course/SKILL.md).
 
 First [select the study environment](../notebook-review/SKILL.md#select-the-study-environment). Use that wiki and notebook throughout the lesson.
 
-Start the conversation in English. If the learner asks for another language, use it for explanations, instructions, and feedback. Keep the study material in English. Follow the [conversation language procedure](../notebook-review/SKILL.md#conversation-language).
+Use the profile’s language and English variety in a course. Start a standalone conversation in English. If the learner asks for another language, use it for explanations, instructions, and feedback. Keep the study material in English. Follow the [conversation language procedure](../notebook-review/SKILL.md#conversation-language).
 
 1. To continue a series, list the lesson titles in the selected notebook.
 2. Choose the work task that the rule supports.

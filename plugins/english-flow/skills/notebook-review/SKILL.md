@@ -18,7 +18,7 @@ Ask for recall in a fresh situation. Wait for the first attempt before showing t
 Select the environment at the start of each conversation. Use the host's execution context and the English Flow tools available in this chat.
 
 1. In a cloud Work chat, use the [Work procedure](references/work.md). Use Google Drive for the notebook. This applies even when the cloud task can reach a desktop computer.
-2. In a local chat, call the English Flow tool `study_environment`. A response with `execution: local` and `notebook: filesystem` selects the local MCP. Use its wiki and notebook tools. Local study works offline. If the tool is missing in an explicitly local chat, tell the learner that this chat needs the local edition.
+2. In a local chat, call the English Flow tool `study_environment`. A response with `execution: local` and `notebook: filesystem` selects the local MCP. Use its wiki and notebook tools. In a course, follow the folder check in [continue-course](../continue-course/SKILL.md#find-the-course) before using notebook tools. Local study works offline. If the tool is missing in an explicitly local chat, tell the learner that this chat needs the local edition.
 3. If the host omits the context, look for the English Flow MCP in the available tools. Call its probe when present. If only the Work package is present, use the Work procedure.
 4. If an advertised local MCP fails, report the local error. Keep the selected notebook when a tool or connection fails. A Drive connection, the device name, and the operating system cannot identify the execution context.
 
@@ -26,7 +26,7 @@ Apply this selection to lessons, practice, source lookups, saves, and reviews. C
 
 ## Conversation language
 
-Start each new conversation in English. A search request can be in Portuguese or English. Its language alone does not change the reply language.
+For onboarding, use the learner’s language. For a course, apply the language in the profile. Start other conversations in English. A search request can be in Portuguese or English. Its language alone does not change the reply language.
 
 If the learner asks for another language, use it for explanations, instructions, feedback, and notebook confirmations. Keep this preference for the conversation until the learner changes it. Use English for source quotations in English, model sentences, exercise answers, and the turns of a role-play. Use natural workplace English for study. Preserve the source wording.
 

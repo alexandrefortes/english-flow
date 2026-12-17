@@ -44,7 +44,7 @@ class WorkStudyTests(unittest.TestCase):
     def test_work_package_excludes_private_course_files(self):
         plugin = self.root / "plugin"
         copytree(PLUGIN, plugin, ignore=ignore_patterns("*.bin", "*.tar.gz", ".venv", "notebook", "dados"))
-        for name in ("progress.md", "english-flow-course.md", "skills/continue-course/personal.md"):
+        for name in ("progress.md", "learning-profile.md", "AGENTS.md", "skills/continue-course/personal.md"):
             (plugin / name).write_text("private-test-marker", encoding="utf-8")
         package = self.root / "work.zip"
         with patch.object(pack_work, "PLUGIN", plugin):
@@ -61,6 +61,8 @@ class WorkStudyTests(unittest.TestCase):
         self.assertEqual(package.read_bytes(), first)
         with ZipFile(package) as archive:
             self.assertIsNone(archive.testzip())
+            self.assertTrue(all(item.create_system == 3 for item in archive.infolist()))
+            self.assertIn("skills/setup-course/references/course.md", archive.namelist())
             files = archive.namelist()
             manifest = json.loads(archive.read("plugin.json"))
             local = json.loads((PLUGIN / "plugin.json").read_bytes())
@@ -74,7 +76,7 @@ class WorkStudyTests(unittest.TestCase):
             self.assertFalse(any(name.endswith((".bin", ".tar.gz")) for name in files))
             skills = [name for name in files if name.endswith("/SKILL.md")]
             self.assertEqual(set(skills), {f"skills/{skill}/SKILL.md" for skill in
-                                          ("continue-course", "grammar-lesson", "notebook-review", "workplace-practice")})
+                                          ("setup-course", "continue-course", "grammar-lesson", "notebook-review", "workplace-practice")})
             for name in skills:
                 self.assertEqual(archive.read(name), (PLUGIN / name).read_bytes())
                 self.assertIn(b"select the study environment", archive.read(name).lower())

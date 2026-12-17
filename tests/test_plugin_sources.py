@@ -28,6 +28,7 @@ class PluginSourceTests(unittest.TestCase):
         self.notebook = self.root / "notes"
         self.enterContext(patch.object(server, "DATA", self.data))
         self.enterContext(patch.object(server, "NOTEBOOK", self.notebook))
+        self.enterContext(patch.object(Path, "cwd", return_value=self.root))
         self.enterContext(patch.object(server, "WIKI", self.root / "wiki"))
 
     def test_catalog_and_manifests_identify_english_flow(self):
@@ -48,7 +49,6 @@ class PluginSourceTests(unittest.TestCase):
         personal = self.root / "English Flow"
         with patch.object(Path, "home", return_value=self.root), patch.dict(os.environ):
             os.environ.pop("ENGLISH_FLOW_PROJECT_DIR", None)
-            os.environ.pop("ENGLISH_FLOW_NOTEBOOK_DIR", None)
             standalone = runpy.run_path(str(PLUGIN / "server.py"))
             self.assertEqual(standalone["NOTEBOOK"], personal / "notebook")
             self.assertEqual(standalone["DATA"], personal / "sources")
@@ -56,14 +56,11 @@ class PluginSourceTests(unittest.TestCase):
             checkout = runpy.run_path(str(PLUGIN / "server.py"))
             self.assertEqual(checkout["NOTEBOOK"], standalone["NOTEBOOK"])
             self.assertEqual(checkout["WIKI"], self.root / "checkout/wiki")
-            os.environ["ENGLISH_FLOW_NOTEBOOK_DIR"] = str(self.notebook)
-            selected = runpy.run_path(str(PLUGIN / "server.py"))
-            self.assertEqual(selected["NOTEBOOK"], self.notebook)
         self.assertFalse(personal.exists())
 
     def test_course_is_optional_and_reads_only_the_selected_course(self):
         self.assertEqual(server.open_course(), {"configured": False})
-        names = ["english-flow-course.md", "progress.md", "curriculum.md", "learning-profile.md", "review-queue.md"]
+        names = ["progress.md", "curriculum.md", "learning-profile.md", "review-queue.md"]
         for name in names:
             (self.root / name).write_text(name, encoding="utf-8")
         (self.root / "unrelated.md").write_text("private", encoding="utf-8")
@@ -78,31 +75,33 @@ class PluginSourceTests(unittest.TestCase):
         self.assertFalse((self.root / "progress.md").exists())
         self.assertTrue(server.call_tool({"name": "open_course", "arguments": {"path": "unrelated.md"}})["isError"])
 
-    def test_private_course_folder_preserves_explicit_notebook_choice(self):
-        personal = self.root / "English Flow"
-        personal.mkdir()
-        course = self.root / "My course"
-        course.mkdir()
-        (course / "english-flow-course.md").write_text("Private teacher", encoding="utf-8")
-        (personal / "course-folder.txt").write_text(str(course), encoding="utf-8-sig")
-        with patch.object(server, "PERSONAL_DIR", personal), patch.dict(os.environ):
-            os.environ.pop("ENGLISH_FLOW_NOTEBOOK_DIR", None)
-            self.assertEqual(server.notebook_directory(), course / "notebook")
-            os.environ["ENGLISH_FLOW_NOTEBOOK_DIR"] = str(self.notebook)
-            self.assertEqual(server.notebook_directory(), self.notebook)
+    def test_setup_switches_to_workspace_notebook_and_preserves_standalone(self):
+        saved = server.save_entry("note", "Standalone", "My note")
+        self.assertEqual(Path(saved["path"]).parent, self.notebook)
+        for name in server.COURSE_FILES:
+            (self.root / name).write_text("# Course", encoding="utf-8")
+        self.assertEqual(server.open_notebook()["entries"], [])
+        lesson = server.save_entry("lesson", "A lesson", "First attempt")
+        self.assertEqual(Path(lesson["path"]).parent, self.root / "notebook")
+        self.assertEqual(server.read_entry(lesson["id"])["content"], "First attempt")
+        with patch.object(Path, "cwd", return_value=self.root / "other"):
+            self.assertFalse(server.open_course()["configured"])
+            self.assertEqual(server.open_notebook()["entries"][0]["id"], saved["id"])
 
-    def test_missing_course_folder_keeps_wiki_available(self):
-        personal = self.root / "English Flow"
-        personal.mkdir()
-        (personal / "course-folder.txt").write_text(str(self.root / "unavailable"), encoding="utf-8")
-        with patch.object(Path, "home", return_value=self.root), patch.dict(os.environ):
-            os.environ.pop("ENGLISH_FLOW_NOTEBOOK_DIR", None)
-            instance = runpy.run_path(str(PLUGIN / "server.py"))
-        call = instance["call_tool"]
-        self.assertFalse(call({"name": "study_environment"})["isError"])
+    def test_partial_course_keeps_wiki_available_without_fallback_writes(self):
+        (self.root / "learning-profile.md").write_text("# Profile", encoding="utf-8")
+        self.assertFalse(server.call_tool({"name": "study_environment"})["isError"])
         for name in ("open_course", "open_notebook"):
-            self.assertTrue(call({"name": name})["isError"])
-        self.assertFalse((self.root / "unavailable").exists())
+            self.assertTrue(server.call_tool({"name": name})["isError"])
+        with self.assertRaises(ValueError):
+            server.save_entry("note", "Unfinished", "Try again")
+        self.assertFalse(self.notebook.exists())
+
+    def test_mcp_manifests_allow_the_host_workspace(self):
+        for name in ("mcp.json", ".mcp.json"):
+            config = json.loads((PLUGIN / name).read_bytes())["mcpServers"]["english-flow"]
+            self.assertNotIn("cwd", config)
+            self.assertFalse(any("NOTEBOOK" in key for key in config.get("env_vars", [])))
 
     def test_graph_without_raw_collection_search_read_and_save(self):
         wiki = server.WIKI
