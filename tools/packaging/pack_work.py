@@ -49,9 +49,10 @@ def pack(output, repository=SOURCE_REPOSITORY, ref=CORPUS_REVISION):
              icon: (PLUGIN / icon).read_bytes(),
              "LICENSE": (ROOT / "LICENSE").read_bytes(), "NOTICE": (ROOT / "NOTICE").read_bytes(),
              "README.md": (PLUGIN / "README.md").read_bytes()}
-    for path in (PLUGIN / "skills").rglob("*"):
-        if path.is_file() and path.suffix in (".md", ".yaml", ".yml"):
-            files[path.relative_to(PLUGIN).as_posix()] = path.read_bytes()
+    for name in ("continue-course/SKILL.md", "grammar-lesson/SKILL.md", "workplace-practice/SKILL.md",
+                 "workplace-practice/references/negotiate-a-deadline.md", "notebook-review/SKILL.md",
+                 "notebook-review/references/work.md"):
+        files["skills/" + name] = (PLUGIN / "skills" / name).read_bytes()
     scripts = "skills/notebook-review/scripts/"
     for name in WORK_MODULES:
         files[scripts + name] = (PLUGIN / name).read_bytes()

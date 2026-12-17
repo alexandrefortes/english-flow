@@ -5,6 +5,14 @@ description: Use for notebook review, practice from memory, source search, or a 
 
 # Use the notebook
 
+Use [continue-course](../continue-course/SKILL.md) for a request to resume a course or review its due items. Keep a standalone notebook request independent of course setup.
+
+## Course review
+
+In an active course, keep the selected environment and notebook. Use the due item in `review-queue.md` and its evidence in `learning-profile.md`. Open the linked entry or find it by title and source ID. Use the lesson history if there is no notebook entry. A saved example alone gives no evidence of independent use.
+
+Ask for recall in a fresh situation. Wait for the first attempt before showing the original. Compare it with the earlier attempt. Return the entry ID, evidence, support needed and next review date to [the course checkpoint](../continue-course/SKILL.md#record-a-checkpoint). Apply the queue's intervals. Leave an untested form pending. The course owns the schedule. Keep any date in a saved note as historical context.
+
 ## Select the study environment
 
 Select the environment at the start of each conversation. Use the host's execution context and the English Flow tools available in this chat.

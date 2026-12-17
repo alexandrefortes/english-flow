@@ -1,0 +1,6 @@
+/LICENSE text eol=lf
+/NOTICE text eol=lf
+/plugins/english-flow/README.md text eol=lf
+/plugins/english-flow/corpus/manifest.json text eol=lf
+/plugins/english-flow/*.py text eol=lf
+/plugins/english-flow/skills/**/*.md text eol=lf

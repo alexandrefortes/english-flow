@@ -15,6 +15,8 @@ If the cloud computer or the edition is unavailable, explain which source you co
 
 ## Find the notebook
 
+In a course session, use the verified course folder as the parent of `notebook`. Keep the same folder ID during the session. Apply the default below only to standalone study.
+
 Use the Google Drive account connected to this chat. If the learner gives a folder link, get its metadata and check that it is an accessible folder. Use its ID for this notebook. The learner can keep a custom folder link in their project instructions for future chats.
 
 The default location is `My Drive/English Flow/notebook`. Resolve one folder at a time. Start at `root`. Use Drive search with the exact name, parent, `trashed = false`, and folder MIME type. For the second search, use the ID of the first folder. Follow each next page token. If several folders match at one level, ask for the intended folder link. Keep the selected ID for the chat.

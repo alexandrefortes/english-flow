@@ -5,6 +5,8 @@ description: Use when the learner asks for a workplace conversation, a role-play
 
 # Practice a work conversation
 
+For a course request, start with [continue-course](../continue-course/SKILL.md). In an active course, keep the selected environment and teacher. Choose a situation that tests the current objective or a due skill. Use the course's role and topic preferences. Keep an unfinished assessment intact. After practice, return the original reply, help given, independent result and optional entry ID to the course checkpoint.
+
 First [select the study environment](../notebook-review/SKILL.md#select-the-study-environment). Use that wiki and notebook throughout the practice.
 
 Start the conversation in English. If the learner asks for another language, use it for explanations, instructions, and feedback. Keep the role-play and study material in English. Follow the [conversation language procedure](../notebook-review/SKILL.md#conversation-language).
@@ -12,7 +14,7 @@ Start the conversation in English. If the learner asks for another language, use
 1. Find an original example for the requested situation. [Consult a source](../notebook-review/SKILL.md#consult-a-source)
 2. Explain the context, the communication channel, and the degree of formality.
 3. Identify changes that you make for the British English adaptation.
-4. Give each participant a role.
+4. Give each participant a role. Keep the course teacher as the speaker in a teacher-led lesson.
 5. State the result the learner needs, such as agreement on a delivery date.
 
 For a deadline request that uses a Doist example, see the [deadline exercise](references/negotiate-a-deadline.md).

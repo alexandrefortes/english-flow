@@ -61,6 +61,49 @@ class PluginSourceTests(unittest.TestCase):
             self.assertEqual(selected["NOTEBOOK"], self.notebook)
         self.assertFalse(personal.exists())
 
+    def test_course_is_optional_and_reads_only_the_selected_course(self):
+        self.assertEqual(server.open_course(), {"configured": False})
+        names = ["english-flow-course.md", "progress.md", "curriculum.md", "learning-profile.md", "review-queue.md"]
+        for name in names:
+            (self.root / name).write_text(name, encoding="utf-8")
+        (self.root / "unrelated.md").write_text("private", encoding="utf-8")
+        request = {"name": "open_course", "arguments": {}}
+        course = server.call_tool(request)["structuredContent"]
+        self.assertEqual(course["files"], {name: name for name in names})
+        self.assertEqual(course["folder"], str(self.root))
+        (self.root / "progress.md").write_text("Next session", encoding="utf-8")
+        self.assertEqual(server.open_course()["files"]["progress.md"], "Next session")
+        (self.root / "progress.md").unlink()
+        self.assertTrue(server.call_tool(request)["isError"])
+        self.assertFalse((self.root / "progress.md").exists())
+        self.assertTrue(server.call_tool({"name": "open_course", "arguments": {"path": "unrelated.md"}})["isError"])
+
+    def test_private_course_folder_preserves_explicit_notebook_choice(self):
+        personal = self.root / "English Flow"
+        personal.mkdir()
+        course = self.root / "My course"
+        course.mkdir()
+        (course / "english-flow-course.md").write_text("Private teacher", encoding="utf-8")
+        (personal / "course-folder.txt").write_text(str(course), encoding="utf-8-sig")
+        with patch.object(server, "PERSONAL_DIR", personal), patch.dict(os.environ):
+            os.environ.pop("ENGLISH_FLOW_NOTEBOOK_DIR", None)
+            self.assertEqual(server.notebook_directory(), course / "notebook")
+            os.environ["ENGLISH_FLOW_NOTEBOOK_DIR"] = str(self.notebook)
+            self.assertEqual(server.notebook_directory(), self.notebook)
+
+    def test_missing_course_folder_keeps_wiki_available(self):
+        personal = self.root / "English Flow"
+        personal.mkdir()
+        (personal / "course-folder.txt").write_text(str(self.root / "unavailable"), encoding="utf-8")
+        with patch.object(Path, "home", return_value=self.root), patch.dict(os.environ):
+            os.environ.pop("ENGLISH_FLOW_NOTEBOOK_DIR", None)
+            instance = runpy.run_path(str(PLUGIN / "server.py"))
+        call = instance["call_tool"]
+        self.assertFalse(call({"name": "study_environment"})["isError"])
+        for name in ("open_course", "open_notebook"):
+            self.assertTrue(call({"name": name})["isError"])
+        self.assertFalse((self.root / "unavailable").exists())
+
     def test_graph_without_raw_collection_search_read_and_save(self):
         wiki = server.WIKI
         local = wiki / "local"

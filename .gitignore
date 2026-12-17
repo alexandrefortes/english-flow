@@ -1,6 +1,12 @@
 /dados/
 /wiki/local/
 /notebook/
+english-flow-course.md
+course-folder.txt
+curriculum.md
+progress.md
+learning-profile.md
+review-queue.md
 /dist/
 __pycache__/
 *.py[cod]

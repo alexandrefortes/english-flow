@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "english-flow",
-  "version": "0.7.4",
-  "description": "Practice workplace English with real sources and a personal notebook.",
+  "version": "0.8.0",
+  "description": "Resume a personal English course or practise with real workplace English and a notebook.",
   "extensions": {
     "com.openai": {
       "interface": {

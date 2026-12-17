@@ -28,7 +28,26 @@ from source_download import MAX_DOWNLOAD, download, download_messages, verified_
 PROJECT = os.environ.get("ENGLISH_FLOW_PROJECT_DIR")
 PERSONAL_DIR = Path.home() / "English Flow"
 ROOT = Path(PROJECT or PERSONAL_DIR).expanduser().resolve()
-NOTEBOOK = Path(os.environ.get("ENGLISH_FLOW_NOTEBOOK_DIR") or PERSONAL_DIR / "notebook").expanduser().resolve()
+
+
+def notebook_directory():
+    selected = os.environ.get("ENGLISH_FLOW_NOTEBOOK_DIR")
+    if selected:
+        return Path(selected).expanduser().resolve()
+    pointer = PERSONAL_DIR / "course-folder.txt"
+    if pointer.is_file():
+        folder = Path(pointer.read_text(encoding="utf-8-sig").strip()).expanduser()
+        if not folder.is_absolute() or not (folder / "english-flow-course.md").is_file():
+            raise ValueError("Check the course folder and english-flow-course.md in course-folder.txt.")
+        return folder.resolve() / "notebook"
+    return (PERSONAL_DIR / "notebook").resolve()
+
+
+try:
+    NOTEBOOK = notebook_directory()
+except (OSError, ValueError) as exc:
+    NOTEBOOK = None
+    NOTEBOOK_ERROR = str(exc)
 DATA = ROOT / "dados" if PROJECT else PERSONAL_DIR / "sources"
 BUNDLED_WIKI = bundled_cache_path(BUNDLE) if not PROJECT and (BUNDLE / "manifest.json").is_file() else None
 WIKI = BUNDLED_WIKI or ROOT / "wiki"
@@ -38,6 +57,20 @@ UI_TYPE = "text/html;profile=mcp-app"
 
 def study_environment():
     return {"plugin": "english-flow", "execution": "local", "notebook": "filesystem"}
+
+
+def open_course():
+    folder = NOTEBOOK.parent
+    marker = folder / "english-flow-course.md"
+    if not marker.exists() and not marker.is_symlink():
+        return {"configured": False}
+    files = {}
+    for name in (marker.name, "progress.md", "curriculum.md", "learning-profile.md", "review-queue.md"):
+        path = folder / name
+        if path.is_symlink() or not path.is_file() or path.stat().st_size > 262144:
+            raise ValueError(f"Missing or invalid course file: {name}")
+        files[name] = path.read_text(encoding="utf-8-sig")
+    return {"configured": True, "folder": str(folder), "files": files}
 
 
 def wiki_available():
@@ -305,6 +338,7 @@ def tool(name, description, properties=None, required=(), *, ui=False, writes=Fa
 
 TOOLS = [
     tool("study_environment", "Identify the local English Flow runtime without opening files or using the network."),
+    tool("open_course", "Read the private course settings, progress, curriculum, learning profile and review queue for a course request."),
     tool("open_notebook", "Open the panel and list notebook entries and sources.", ui=True),
     tool("read_entry", "Read a notebook entry by ID.", {"entry_id": STRING}, ("entry_id",)),
     tool("save_entry", "Save a lesson, practice session, review, or note in Markdown with YAML metadata.", SAVE_ENTRY_FIELDS, ("kind", "title", "content"), writes=True),
@@ -348,6 +382,8 @@ def call_tool(params):
     schema = definition["inputSchema"]
     try:
         validate(arguments, schema["properties"], schema["required"])
+        if NOTEBOOK is None and name in ("open_course", "open_notebook", "read_entry", "save_entry"):
+            raise ValueError(NOTEBOOK_ERROR)
         data = FUNCTIONS[name](**arguments)
         return data if name == "read_source" else result(data)
     except (OSError, ValueError, sqlite3.Error, yaml.YAMLError) as exc:
@@ -365,8 +401,9 @@ def dispatch(method, params):
                                  "Start each new learner conversation in English. A request written in another language "
                                  "does not change the reply language. When the learner asks to switch, use that language "
                                  "for instructions, explanations, and feedback until asked to switch again. Keep English "
-                                 "examples, exercises, and role-play in English. Use natural workplace language."),
-                "serverInfo": {"name": "english-flow", "version": "0.7.4"}}
+                                 "examples, exercises, and role-play in English. Use natural workplace language. "
+                                 "For a course request, use continue-course and read open_course before choosing a lesson."),
+                "serverInfo": {"name": "english-flow", "version": "0.8.0"}}
     if method == "ping":
         return {}
     if method == "tools/list":

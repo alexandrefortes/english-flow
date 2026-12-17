@@ -2,6 +2,7 @@ import hashlib
 from io import BytesIO
 import json
 from pathlib import Path
+from shutil import copytree, ignore_patterns
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -40,6 +41,18 @@ class WorkStudyTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(png).hexdigest(),
                          "dd39bc2e6f2715dbfcd004af312149b42fc0159be61f730d423cc154181fcde7")
 
+    def test_work_package_excludes_private_course_files(self):
+        plugin = self.root / "plugin"
+        copytree(PLUGIN, plugin, ignore=ignore_patterns("*.bin", "*.tar.gz", ".venv", "notebook", "dados"))
+        for name in ("progress.md", "english-flow-course.md", "skills/continue-course/personal.md"):
+            (plugin / name).write_text("private-test-marker", encoding="utf-8")
+        package = self.root / "work.zip"
+        with patch.object(pack_work, "PLUGIN", plugin):
+            pack_work.pack(package)
+        with ZipFile(package) as archive:
+            for name in archive.namelist():
+                self.assertNotIn(b"private-test-marker", archive.read(name))
+
     def test_build_and_run_the_work_package_without_a_local_plugin(self):
         package = self.root / "work.zip"
         pack_work.pack(package)
@@ -60,10 +73,13 @@ class WorkStudyTests(unittest.TestCase):
             self.assertFalse({"mcp.json", ".mcp.json", ".codex-plugin/plugin.json", "server.py"} & set(files))
             self.assertFalse(any(name.endswith((".bin", ".tar.gz")) for name in files))
             skills = [name for name in files if name.endswith("/SKILL.md")]
-            self.assertEqual(len(skills), 3)
+            self.assertEqual(set(skills), {f"skills/{skill}/SKILL.md" for skill in
+                                          ("continue-course", "grammar-lesson", "notebook-review", "workplace-practice")})
             for name in skills:
                 self.assertEqual(archive.read(name), (PLUGIN / name).read_bytes())
                 self.assertIn(b"select the study environment", archive.read(name).lower())
+                if name != "skills/continue-course/SKILL.md":
+                    self.assertIn(b"../continue-course/SKILL.md", archive.read(name))
             review = "skills/notebook-review/"
             self.assertIn(review + "references/work.md", files)
             scripts = review + "scripts/"
